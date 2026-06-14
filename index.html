@@ -1,0 +1,1128 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TO Quest – FMRP-USP</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=Inter:wght@400;500;600&display=swap');
+
+  :root {
+    --verde:   #2EC4A9;
+    --roxo:    #7C5CBF;
+    --laranja: #F4845F;
+    --azul:    #3A86FF;
+    --amarelo: #FFD166;
+    --rosa:    #EF476F;
+    --cinza-escuro: #1A1A2E;
+    --cinza-card:   #16213E;
+    --texto:   #E8E8F0;
+    --subtexto:#A0A0C0;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--cinza-escuro);
+    color: var(--texto);
+    min-height: 100vh;
+  }
+
+  /* ── TELA INICIAL ── */
+  #tela-inicio {
+    display: flex; flex-direction: column; align-items: center;
+    justify-content: center; min-height: 100vh;
+    padding: 2rem; text-align: center;
+  }
+
+  .logo-titulo {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(2.5rem, 6vw, 4.5rem);
+    font-weight: 800;
+    background: linear-gradient(135deg, var(--verde), var(--roxo));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    margin-bottom: .4rem;
+  }
+
+  .logo-sub {
+    font-size: 1rem; color: var(--subtexto);
+    letter-spacing: .15em; text-transform: uppercase;
+    margin-bottom: 3rem;
+  }
+
+  .modo-wrapper {
+    display: flex; gap: 1.2rem; flex-wrap: wrap;
+    justify-content: center; margin-bottom: 3rem;
+  }
+
+  .btn-modo {
+    padding: .7rem 1.8rem; border-radius: 999px;
+    border: 2px solid var(--verde); background: transparent;
+    color: var(--verde); font-family: 'Syne', sans-serif;
+    font-size: 1rem; cursor: pointer; transition: all .2s;
+  }
+  .btn-modo.ativo, .btn-modo:hover {
+    background: var(--verde); color: var(--cinza-escuro);
+  }
+
+  .grade-semestres {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 1.2rem; width: 100%; max-width: 900px;
+  }
+
+  .card-sem {
+    background: var(--cinza-card);
+    border-radius: 16px; padding: 1.4rem;
+    cursor: pointer; transition: transform .2s, box-shadow .2s;
+    border: 1.5px solid transparent;
+    text-align: left;
+  }
+  .card-sem:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 30px rgba(0,0,0,.4);
+  }
+
+  .card-sem .num {
+    font-family: 'Syne', sans-serif; font-size: 2.5rem;
+    font-weight: 800; opacity: .15; line-height: 1;
+    margin-bottom: .4rem;
+  }
+  .card-sem .nome { font-weight: 600; font-size: 1rem; margin-bottom: .3rem; }
+  .card-sem .tipo {
+    font-size: .75rem; color: var(--subtexto);
+    text-transform: uppercase; letter-spacing: .1em;
+  }
+  .card-sem .estrelas { margin-top: .6rem; font-size: .8rem; }
+
+  /* ── ARENA DE JOGO ── */
+  #tela-jogo { display: none; min-height: 100vh; padding: 1.5rem; }
+
+  .jogo-header {
+    display: flex; justify-content: space-between; align-items: center;
+    max-width: 800px; margin: 0 auto 2rem;
+  }
+  .jogo-titulo {
+    font-family: 'Syne', sans-serif; font-size: 1.4rem; font-weight: 700;
+  }
+  .jogo-hud {
+    display: flex; gap: 1.2rem; align-items: center;
+  }
+  .hud-item {
+    background: var(--cinza-card); border-radius: 10px;
+    padding: .4rem .9rem; font-size: .85rem; font-weight: 600;
+  }
+  .hud-item span { color: var(--verde); }
+
+  .btn-voltar {
+    background: transparent; border: 1.5px solid var(--subtexto);
+    color: var(--subtexto); border-radius: 8px;
+    padding: .4rem .9rem; cursor: pointer; font-size: .85rem;
+    transition: all .2s;
+  }
+  .btn-voltar:hover { border-color: var(--texto); color: var(--texto); }
+
+  /* ── CARD DE PERGUNTA / JOGO ── */
+  .jogo-area {
+    max-width: 800px; margin: 0 auto;
+  }
+
+  .card-pergunta {
+    background: var(--cinza-card); border-radius: 20px;
+    padding: 2rem; margin-bottom: 1.5rem;
+    border-left: 4px solid var(--verde);
+  }
+  .pergunta-num {
+    font-size: .75rem; color: var(--subtexto);
+    text-transform: uppercase; letter-spacing: .1em; margin-bottom: .8rem;
+  }
+  .pergunta-txt {
+    font-size: 1.15rem; font-weight: 500; line-height: 1.6;
+  }
+
+  .opcoes { display: grid; gap: .8rem; margin-top: 1.5rem; }
+
+  .btn-opcao {
+    background: rgba(255,255,255,.04);
+    border: 1.5px solid rgba(255,255,255,.1);
+    border-radius: 12px; padding: 1rem 1.2rem;
+    color: var(--texto); font-size: .95rem;
+    cursor: pointer; text-align: left; transition: all .2s;
+  }
+  .btn-opcao:hover:not(:disabled) {
+    border-color: var(--verde); background: rgba(46,196,169,.1);
+  }
+  .btn-opcao.correta {
+    border-color: var(--verde); background: rgba(46,196,169,.2);
+    color: var(--verde);
+  }
+  .btn-opcao.errada {
+    border-color: var(--rosa); background: rgba(239,71,111,.15);
+    color: var(--rosa);
+  }
+
+  .feedback {
+    background: var(--cinza-card); border-radius: 14px;
+    padding: 1.2rem 1.5rem; margin-top: 1rem;
+    font-size: .9rem; line-height: 1.6; display: none;
+  }
+  .feedback.ok { border-left: 4px solid var(--verde); }
+  .feedback.err { border-left: 4px solid var(--rosa); }
+
+  .btn-prox {
+    margin-top: 1.5rem; padding: .8rem 2rem;
+    background: var(--verde); border: none;
+    border-radius: 999px; color: var(--cinza-escuro);
+    font-family: 'Syne', sans-serif; font-weight: 700;
+    font-size: 1rem; cursor: pointer; display: none;
+    transition: opacity .2s;
+  }
+  .btn-prox:hover { opacity: .85; }
+
+  /* FLASHCARD */
+  .flashcard-wrap {
+    perspective: 1000px;
+    cursor: pointer; margin-bottom: 1.2rem;
+  }
+  .flashcard {
+    width: 100%; min-height: 200px;
+    position: relative; transform-style: preserve-3d;
+    transition: transform .5s;
+    border-radius: 20px;
+  }
+  .flashcard.virado { transform: rotateY(180deg); }
+  .fc-face {
+    position: absolute; width: 100%; min-height: 200px;
+    backface-visibility: hidden; border-radius: 20px;
+    display: flex; align-items: center; justify-content: center;
+    padding: 2rem; text-align: center;
+  }
+  .fc-frente {
+    background: var(--cinza-card);
+    border: 1.5px solid rgba(255,255,255,.1);
+  }
+  .fc-verso {
+    background: linear-gradient(135deg, rgba(124,92,191,.3), rgba(46,196,169,.2));
+    border: 1.5px solid var(--verde);
+    transform: rotateY(180deg);
+    font-size: .95rem; line-height: 1.7;
+  }
+  .fc-label {
+    font-size: .7rem; color: var(--subtexto);
+    text-transform: uppercase; letter-spacing: .1em;
+    position: absolute; top: 1rem; left: 1.4rem;
+  }
+
+  /* COMPLETAR SEQUÊNCIA */
+  .seq-palavra {
+    display: inline-block; background: rgba(255,255,255,.07);
+    border-radius: 8px; padding: .2rem .7rem;
+    margin: .2rem; font-size: .9rem; cursor: pointer;
+    transition: all .2s; border: 1.5px solid transparent;
+  }
+  .seq-palavra:hover { border-color: var(--amarelo); }
+  .seq-palavra.selecionada { border-color: var(--verde); background: rgba(46,196,169,.15); }
+
+  .seq-slot {
+    display: inline-block; min-width: 100px;
+    border-bottom: 2px solid var(--subtexto);
+    margin: 0 .3rem; padding: 0 .4rem;
+    color: var(--verde); font-weight: 600;
+  }
+
+  /* CASO CLÍNICO */
+  .caso-box {
+    background: linear-gradient(135deg, rgba(58,134,255,.1), rgba(124,92,191,.1));
+    border: 1.5px solid rgba(58,134,255,.3);
+    border-radius: 16px; padding: 1.5rem; margin-bottom: 1.5rem;
+    font-size: .95rem; line-height: 1.7;
+  }
+  .caso-box strong { color: var(--azul); }
+
+  /* RESULTADO FINAL */
+  #tela-resultado {
+    display: none; flex-direction: column;
+    align-items: center; justify-content: center;
+    min-height: 100vh; padding: 2rem; text-align: center;
+  }
+  .resultado-titulo {
+    font-family: 'Syne', sans-serif; font-size: 2.5rem;
+    font-weight: 800; margin-bottom: .5rem;
+  }
+  .resultado-score {
+    font-size: 5rem; font-weight: 800;
+    font-family: 'Syne', sans-serif;
+    background: linear-gradient(135deg, var(--verde), var(--amarelo));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .resultado-msg { color: var(--subtexto); margin: 1rem 0 2rem; font-size: 1.1rem; }
+
+  .resultado-btns { display: flex; gap: 1rem; flex-wrap: wrap; justify-content: center; }
+
+  .btn-acao {
+    padding: .8rem 1.8rem; border-radius: 999px;
+    font-family: 'Syne', sans-serif; font-weight: 700;
+    font-size: .95rem; cursor: pointer; transition: all .2s;
+    border: none;
+  }
+  .btn-primario { background: var(--verde); color: var(--cinza-escuro); }
+  .btn-secundario {
+    background: transparent; border: 2px solid var(--subtexto); color: var(--subtexto);
+  }
+  .btn-secundario:hover { border-color: var(--texto); color: var(--texto); }
+
+  /* BARRA PROGRESSO */
+  .barra-prog-wrap {
+    background: rgba(255,255,255,.07); border-radius: 999px;
+    height: 6px; margin-bottom: 1.5rem; overflow: hidden;
+  }
+  .barra-prog {
+    height: 100%; background: var(--verde);
+    transition: width .4s; border-radius: 999px;
+  }
+
+  /* VERSUS (multiplayer) */
+  .versus-hud {
+    display: flex; justify-content: space-between; align-items: center;
+    max-width: 800px; margin: 0 auto 1.5rem;
+    background: var(--cinza-card); border-radius: 14px; padding: .8rem 1.4rem;
+  }
+  .jogador-info { text-align: center; }
+  .jogador-nome { font-size: .8rem; color: var(--subtexto); margin-bottom: .2rem; }
+  .jogador-pts { font-size: 1.8rem; font-weight: 700; font-family: 'Syne', sans-serif; }
+  .versus-txt {
+    font-size: 1.2rem; font-weight: 700; color: var(--subtexto);
+    font-family: 'Syne', sans-serif;
+  }
+
+  /* PDF FLASHCARD */
+  .btn-pdf {
+    padding: .55rem 1.3rem; border-radius: 999px;
+    background: transparent; border: 1.5px solid var(--amarelo);
+    color: var(--amarelo); font-size: .8rem; font-weight: 600;
+    cursor: pointer; transition: all .2s; margin-left: auto; display: block;
+    margin-bottom: 1rem;
+  }
+  .btn-pdf:hover { background: var(--amarelo); color: var(--cinza-escuro); }
+
+  /* ASSOCIAÇÃO */
+  .assoc-grid {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+  }
+  .assoc-col { display: flex; flex-direction: column; gap: .6rem; }
+  .assoc-item {
+    background: var(--cinza-card); border-radius: 10px;
+    padding: .8rem 1rem; cursor: pointer;
+    border: 1.5px solid rgba(255,255,255,.08);
+    font-size: .9rem; transition: all .2s;
+  }
+  .assoc-item:hover { border-color: var(--roxo); }
+  .assoc-item.selecionado { border-color: var(--verde); background: rgba(46,196,169,.1); }
+  .assoc-item.correto { border-color: var(--verde); background: rgba(46,196,169,.2); }
+  .assoc-item.incorreto { border-color: var(--rosa); background: rgba(239,71,111,.1); }
+
+  /* TIMER */
+  .timer-ring { width: 48px; height: 48px; }
+  .timer-bg { fill: none; stroke: rgba(255,255,255,.1); stroke-width: 4; }
+  .timer-arco {
+    fill: none; stroke: var(--verde); stroke-width: 4;
+    stroke-linecap: round;
+    stroke-dasharray: 113; stroke-dashoffset: 0;
+    transform: rotate(-90deg); transform-origin: 50% 50%;
+    transition: stroke-dashoffset 1s linear, stroke .5s;
+  }
+  .timer-num {
+    font-family: 'Syne', sans-serif; font-size: .85rem;
+    font-weight: 700; fill: var(--texto);
+  }
+
+  @media (max-width: 500px) {
+    .assoc-grid { grid-template-columns: 1fr; }
+    .grade-semestres { grid-template-columns: 1fr 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ═══════════════ TELA INÍCIO ═══════════════ -->
+<div id="tela-inicio">
+  <div class="logo-titulo">TO Quest</div>
+  <div class="logo-sub">FMRP-USP · Terapia Ocupacional</div>
+
+  <div class="modo-wrapper">
+    <button class="btn-modo ativo" onclick="setModo('solo')">🎮 Solo</button>
+    <button class="btn-modo" onclick="setModo('duo')">👥 Duelo (2 jogadores)</button>
+  </div>
+
+  <div class="grade-semestres" id="grade"></div>
+</div>
+
+<!-- ═══════════════ TELA JOGO ═══════════════ -->
+<div id="tela-jogo">
+  <div class="jogo-header">
+    <div>
+      <div class="jogo-titulo" id="jogo-titulo-txt"></div>
+    </div>
+    <div class="jogo-hud">
+      <div class="hud-item">Pontos: <span id="hud-pts">0</span></div>
+      <div class="hud-item">Q: <span id="hud-q">1</span>/10</div>
+      <svg class="timer-ring" viewBox="0 0 40 40">
+        <circle class="timer-bg" cx="20" cy="20" r="18"/>
+        <circle class="timer-arco" id="timer-arco" cx="20" cy="20" r="18"/>
+        <text class="timer-num" id="timer-num" x="50%" y="54%" text-anchor="middle">20</text>
+      </svg>
+      <button class="btn-voltar" onclick="voltarInicio()">← Voltar</button>
+    </div>
+  </div>
+
+  <!-- hud duelo -->
+  <div class="versus-hud" id="versus-hud" style="display:none">
+    <div class="jogador-info">
+      <div class="jogador-nome" id="j1-nome">Jogador 1</div>
+      <div class="jogador-pts" id="j1-pts" style="color:var(--verde)">0</div>
+    </div>
+    <div class="versus-txt">VS</div>
+    <div class="jogador-info">
+      <div class="jogador-nome" id="j2-nome">Jogador 2</div>
+      <div class="jogador-pts" id="j2-pts" style="color:var(--laranja)">0</div>
+    </div>
+  </div>
+
+  <div class="jogo-area">
+    <div class="barra-prog-wrap"><div class="barra-prog" id="barra-prog"></div></div>
+    <button class="btn-pdf" onclick="gerarPDF()">⬇ Baixar flashcards desta aula (PDF)</button>
+    <div id="area-jogo"></div>
+    <div id="feedback-box" class="feedback"></div>
+    <button id="btn-prox" class="btn-prox" onclick="proximaPergunta()">Próxima →</button>
+  </div>
+</div>
+
+<!-- ═══════════════ TELA RESULTADO ═══════════════ -->
+<div id="tela-resultado">
+  <div class="resultado-titulo" id="res-titulo">Fase concluída!</div>
+  <div class="resultado-score" id="res-score">8/10</div>
+  <div class="resultado-msg" id="res-msg"></div>
+  <div class="resultado-btns">
+    <button class="btn-acao btn-primario" onclick="jogarNovamente()">🔄 Jogar novamente</button>
+    <button class="btn-acao btn-secundario" onclick="voltarInicio()">🏠 Menu principal</button>
+    <button class="btn-acao btn-secundario" onclick="gerarPDF()">⬇ PDF Flashcards</button>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════════════════
+//  BANCO DE DADOS – 8 SEMESTRES
+// ══════════════════════════════════════════════
+const SEMESTRES = [
+  {
+    id: 1, cor: '#2EC4A9',
+    nome: 'Fundamentos Biológicos',
+    tipo: 'Quiz Clássico',
+    icone: '🔬',
+    desc: 'Anatomia, Bioquímica e Biologia Celular',
+    perguntas: [
+      { q: 'Qual é a função principal das mitocôndrias na célula?', ops: ['Produção de energia (ATP)','Síntese de proteínas','Digestão celular','Armazenamento de DNA'], r: 0, exp: 'As mitocôndrias são as "usinas" da célula, produzindo ATP via respiração celular — fundamental para entender o metabolismo energético humano.' },
+      { q: 'O plano sagital divide o corpo em:', ops: ['Anterior e posterior','Superior e inferior','Direita e esquerda','Medial e lateral'], r: 2, exp: 'O plano sagital (ou mediano) divide o corpo em metades direita e esquerda. Fundamental para descrições anatômicas em TO.' },
+      { q: 'A homeostase é:', ops: ['Equilíbrio dinâmico do meio interno','Movimentação de líquidos entre células','Processo de divisão celular','Transporte ativo de íons'], r: 0, exp: 'Homeostase é a capacidade do organismo de manter o equilíbrio interno — base para compreender saúde e doença.' },
+      { q: 'Qual tecido é responsável pela contração muscular?', ops: ['Tecido conjuntivo','Tecido epitelial','Tecido muscular','Tecido nervoso'], r: 2, exp: 'O tecido muscular contém proteínas contráteis (actina e miosina) que permitem o movimento, central para a reabilitação em TO.' },
+      { q: 'Os ossos do crânio se unem por meio de:', ops: ['Articulações sinoviais','Sindesmoses','Suturas fibrosas','Sínfises'], r: 2, exp: 'As suturas são articulações fibrosas imóveis que protegem o encéfalo.' },
+      { q: 'O sistema nervoso central é composto por:', ops: ['Encéfalo e nervos periféricos','Encéfalo e medula espinal','Medula e gânglios','Nervos cranianos e espinais'], r: 1, exp: 'SNC = encéfalo + medula espinal. O SNC controla todas as funções voluntárias e involuntárias do organismo.' },
+      { q: 'Qual é a principal função das proteínas na dieta?', ops: ['Fonte primária de energia','Construção e reparo de tecidos','Isolamento térmico','Regulação hormonal exclusiva'], r: 1, exp: 'Proteínas são essenciais para construção de músculos, enzimas e anticorpos.' },
+      { q: 'O que são células-tronco?', ops: ['Células exclusivas do sangue','Células com capacidade de auto-renovação e diferenciação','Células mortas no tecido adiposo','Células do sistema imune apenas'], r: 1, exp: 'Células-tronco têm potencial de originar diferentes tipos celulares — relevante para novas terapias de reabilitação.' },
+      { q: 'A sinapses são conexões entre:', ops: ['Músculos e ossos','Neurônios ou entre neurônio e célula efetora','Células epiteliais','Fibras do tecido conjuntivo'], r: 1, exp: 'Sinapses permitem a comunicação do sistema nervoso — base para entender neuroplasticidade e reabilitação.' },
+      { q: 'O tecido que reveste órgãos e superfícies do corpo é chamado de:', ops: ['Tecido conjuntivo','Tecido muscular','Tecido epitelial','Tecido nervoso'], r: 2, exp: 'O tecido epitelial forma barreiras protetoras e revestimentos internos e externos do corpo.' },
+    ]
+  },
+  {
+    id: 2, cor: '#7C5CBF',
+    nome: 'Ocupação Humana I',
+    tipo: 'Associação de Pares',
+    icone: '🤝',
+    desc: 'Bases da TO, Desenvolvimento Humano e Psicologia',
+    perguntas: [
+      { q: 'Associe o conceito ao seu significado:', ops: ['Ocupação Humana','Desempenho Ocupacional','Papel Ocupacional','Privação Ocupacional'], r: 0,
+        assoc: [
+          { esq: 'Ocupação Humana', dir: 'Atividades cotidianas com significado pessoal e cultural' },
+          { esq: 'Desempenho Ocupacional', dir: 'Capacidade de executar atividades desejadas no ambiente' },
+          { esq: 'Papel Ocupacional', dir: 'Conjunto de comportamentos esperados de um indivíduo' },
+          { esq: 'Privação Ocupacional', dir: 'Restrição ao engajamento em ocupações por fatores externos' },
+        ],
+        exp: 'Esses conceitos fundamentais foram sistematizados por Gary Kielhofner no MOHO (Modelo de Ocupação Humana).'
+      },
+      { q: 'O MOHO (Modelo de Ocupação Humana) foi desenvolvido por:', ops: ['Gary Kielhofner','Anne Fisher','Mary Reilly','Ann Wilcock'], r: 0, exp: 'Gary Kielhofner desenvolveu o MOHO na década de 1980, tornando-o um dos modelos mais usados na TO mundial.' },
+      { q: 'Qual das opções descreve melhor a "volição" no MOHO?', ops: ['Capacidade motora de executar tarefas','Motivação e valores que direcionam escolhas ocupacionais','Ambiente físico onde as ocupações ocorrem','Habilidades cognitivas do indivíduo'], r: 1, exp: 'Volição engloba valores pessoais, interesses e causalidade pessoal — o "querer" da ocupação.' },
+      { q: 'O desenvolvimento humano na infância inclui marcos motores. O que é o reflexo de preensão palmar?', ops: ['Extensão involuntária dos dedos ao toque','Flexão involuntária dos dedos quando um objeto toca a palma','Rotação do punho em resposta ao toque','Abertura da mão ao elevar o braço'], r: 1, exp: 'O reflexo de preensão palmar aparece no recém-nascido e vai sendo integrado conforme o SNC amadurece.' },
+      { q: 'A teoria do desenvolvimento de Vygotsky destaca:', ops: ['Estágios cognitivos universais','Zona de desenvolvimento proximal e aprendizagem social','Fixação em fases psicossexuais','Hierarquia das necessidades humanas'], r: 1, exp: 'Vygotsky enfatizou que o aprendizado ocorre na interação social, dentro da zona de desenvolvimento proximal — relevante para grupos terapêuticos.' },
+      { q: 'Segundo Erikson, a crise da fase adulta jovem é:', ops: ['Identidade x Confusão de papéis','Intimidade x Isolamento','Generatividade x Estagnação','Confiança x Desconfiança'], r: 1, exp: 'Intimidade x Isolamento (18-40 anos): desenvolver relações íntimas ou se isolar — impacta engajamento ocupacional.' },
+      { q: 'O que é funcionalidade segundo a CIF?', ops: ['Ausência de doença','Interação entre estruturas corporais, atividades e participação no contexto','Capacidade de trabalhar','Nível de independência motora'], r: 1, exp: 'A CIF (Classificação Internacional de Funcionalidade) adota modelo biopsicossocial, essencial na prática da TO.' },
+      { q: 'A "análise de atividade" em TO serve para:', ops: ['Diagnosticar doenças','Decompor atividades em componentes para fins terapêuticos','Prescrever medicamentos','Avaliar a inteligência do paciente'], r: 1, exp: 'Análise de atividade permite ao terapeuta entender exigências cognitivas, motoras e sociais de cada tarefa.' },
+      { q: 'Qual afirmação sobre o envelhecimento é correta?', ops: ['A cognição sempre declina rapidamente após os 60 anos','O envelhecimento ativo inclui participação social e ocupacional','Idosos não devem praticar atividades físicas','A depressão é inevitável na velhice'], r: 1, exp: 'Envelhecimento ativo (OMS) promove saúde, participação e segurança para qualidade de vida na terceira idade.' },
+      { q: 'O brincar como ocupação na infância é importante porque:', ops: ['Apenas distrai a criança','Desenvolve habilidades motoras, cognitivas e sociais','É somente lazer sem função terapêutica','Deve ser evitado durante tratamentos'], r: 1, exp: 'O brincar é a ocupação central da infância — meio de aprendizagem, expressão e desenvolvimento integral.' },
+    ]
+  },
+  {
+    id: 3, cor: '#F4845F',
+    nome: 'Cinesiologia e Biomecânica',
+    tipo: 'Completar a Sequência',
+    icone: '🦴',
+    desc: 'Anatomia Funcional, Biomecânica Articular e Cinesiologia',
+    perguntas: [
+      { q: 'A flexão do cotovelo é realizada principalmente pelo músculo ___?', ops: ['Bíceps braquial','Tríceps braquial','Deltóide','Trapézio'], r: 0, exp: 'O bíceps braquial é o principal flexor do cotovelo. O tríceps realiza a extensão.' },
+      { q: 'O movimento de aproximar o membro em direção à linha média do corpo chama-se ___?', ops: ['Abdução','Adução','Flexão','Rotação'], r: 1, exp: 'Adução: aproximação da linha média. Abdução: afastamento. Fundamentais para descrever movimentos em TO.' },
+      { q: 'A articulação do ombro (glenoumeral) tem movimento de ___ graus de abdução completa?', ops: ['90°','120°','180°','60°'], r: 2, exp: 'A abdução completa do ombro é ~180°, combinando movimento glenoumeral (~120°) e escapulotorácico (~60°). Ritmo escapuloumeral.' },
+      { q: 'O nervo que controla a preensão fina e a musculatura hipotenar é o nervo ___?', ops: ['Radial','Mediano','Ulnar','Musculocutâneo'], r: 2, exp: 'Nervo ulnar: musculatura hipotenar, interósseos e pinça. Lesão causa "mão em garra".' },
+      { q: 'A coluna vertebral tem ___ vértebras cervicais?', ops: ['5','7','12','9'], r: 1, exp: '7 vértebras cervicais (C1-C7). C1=Atlas, C2=Áxis. Mobilidade cervical é crucial para AVDs.' },
+      { q: 'O arco de movimento de pinça lateral (chave) envolve principalmente o dedo ___?', ops: ['Mínimo','Anelar','Polegar contra indicador','Médio'], r: 2, exp: 'Pinça lateral: polegar contra a face lateral do indicador. Usada para segurar chaves, cartões — muito avaliada em TO.' },
+      { q: 'Na análise de marcha, a fase de apoio corresponde a ___ % do ciclo?', ops: ['40%','50%','60%','70%'], r: 2, exp: 'Fase de apoio: ~60% do ciclo de marcha. Fase de balanço: ~40%. Importante para reabilitação funcional.' },
+      { q: 'O músculo responsável pela extensão do joelho é o:', ops: ['Quadríceps femoral','Isquiotibiais','Gastrocnêmio','Tibial anterior'], r: 0, exp: 'Quadríceps femoral (4 porções) é o principal extensor do joelho — fundamental para transferências e marcha.' },
+      { q: 'Qual plano divide o corpo em anterior e posterior?', ops: ['Sagital','Frontal (coronal)','Transversal','Oblíquo'], r: 1, exp: 'Plano frontal/coronal: divide em anterior (ventral) e posterior (dorsal). Plano sagital: direita/esquerda.' },
+      { q: 'O movimento de girar a palma da mão para cima é chamado de:', ops: ['Pronação','Supinação','Flexão','Abdução'], r: 1, exp: 'Supinação: palma para cima (como segurar sopa). Pronação: palma para baixo. Realizados por rádio sobre ulna.' },
+    ]
+  },
+  {
+    id: 4, cor: '#3A86FF',
+    nome: 'Neurologia e Psiquiatria',
+    tipo: 'Flashcards Interativos',
+    icone: '🧠',
+    desc: 'Neuroanatomia, Psicopatologia e TO na Saúde Mental',
+    flashcards: [
+      { frente: 'O que é neuroplasticidade?', verso: 'Capacidade do SNC de reorganizar conexões sinápticas em resposta a experiências, aprendizado ou lesão. Base da reabilitação neurológica — o cérebro pode "aprender" novos caminhos após AVC ou TCE.' },
+      { frente: 'Quais são as áreas de Brodmann 44 e 45?', verso: 'Área de Broca: responsável pela produção da fala. Localizada no lobo frontal esquerdo (na maioria das pessoas). Lesão causa afasia de Broca (fala não-fluente, compreensão preservada).' },
+      { frente: 'O que é a escala de Ashworth modificada?', verso: 'Escala para avaliação de espasticidade (0 a 4). 0 = sem aumento de tônus; 4 = rigidez em flexão/extensão. Muito usada após AVC e lesão medular em TO.' },
+      { frente: 'Qual a diferença entre psicose e neurose?', verso: 'Psicose: perda do contato com a realidade (alucinações, delírios). Neurose: sofrimento psíquico com contato preservado com a realidade (ansiedade, fobias). Importante para abordagem em TO na saúde mental.' },
+      { frente: 'O que é o Modelo Kawa (Rio)?', verso: 'Modelo de TO criado por Michael Iwama (2006) com metáfora do rio japonês. O rio representa o fluxo de vida; rochas = obstáculos; madeiras à deriva = recursos. Valoriza contexto cultural do paciente.' },
+      { frente: 'Quais são os domínios da OTPF (Framework)?', verso: 'Ocupações, Áreas de Desempenho Ocupacional (AVD, AIVD, trabalho, lazer, participação social, descanso/sono, educação, brincar), Contextos, Habilidades de Desempenho e Padrões.' },
+      { frente: 'O que é AVC isquêmico?', verso: 'Interrupção do fluxo sanguíneo cerebral por trombose ou embolia. Sequelas dependem da área afetada: hemiplegia, afasia, negligência. TO atua na reabilitação funcional e reinserção nas AVDs.' },
+      { frente: 'O que é o PANSS?', verso: 'Positive and Negative Syndrome Scale — avalia sintomas positivos (alucinações, delírios) e negativos (embotamento, alogia) na esquizofrenia. Usado para monitorar evolução e planejar intervenções em TO.' },
+      { frente: 'O que é terapia de integração sensorial?', verso: 'Abordagem de A. Jean Ayres que trabalha o processamento sensorial (propriocepção, vestibular, tátil). Usada em crianças com dificuldades de aprendizagem, TEA e TDC.' },
+      { frente: 'O que é o CAPS?', verso: 'Centro de Atenção Psicossocial — serviço de saúde mental em substituição ao modelo manicomial. O terapeuta ocupacional atua em oficinas terapêuticas, projetos de vida e reinserção social.' },
+    ]
+  },
+  {
+    id: 5, cor: '#FFD166',
+    nome: 'TO Aplicada ao Adulto I',
+    tipo: 'Caso Clínico',
+    icone: '🏥',
+    desc: 'TO em Condições Neurológicas, Ortopédicas e Reumatológicas',
+    casos: [
+      {
+        caso: 'Maria, 62 anos, sofreu AVC isquêmico há 3 semanas. Apresenta hemiplegia à direita e dificuldade para realizar AVDs básicas como alimentar-se e vestir-se. Vive sozinha em apartamento no 3º andar sem elevador.',
+        q: 'Qual é a principal prioridade da TO na fase subaguda pós-AVC de Maria?',
+        ops: ['Treinar marcha imediatamente','Restaurar independência nas AVDs e avaliar riscos no domicílio','Prescrever órtese de membro inferior apenas','Encaminhar para psiquiatria'], r: 1,
+        exp: 'Na fase subaguda, TO prioriza restauração de AVDs e avaliação ambiental. A situação domiciliar (3º andar sem elevador) exige planejamento de alta e possível adaptação.'
+      },
+      {
+        caso: 'João, 45 anos, sofreu fratura do colo do rádio após queda. Foi imobilizado por 6 semanas. Ao iniciar TO, apresenta limitação de prono-supinação e pinça enfraquecida.',
+        q: 'Qual recurso terapêutico é mais adequado para restaurar a preensão funcional de João?',
+        ops: ['Eletroestimulação exclusiva','Atividades graduadas de preensão e uso funcional da mão','Repouso por mais 4 semanas','Órtese rígida permanente'], r: 1,
+        exp: 'Atividades graduadas respeitam a progressão do tecido cicatricial e promovem reorganização cortical — muito mais efetivas que intervenção passiva.'
+      },
+      {
+        caso: 'Ana, 55 anos, diagnóstico de Artrite Reumatoide há 10 anos. Queixa-se de dor e dificuldade para abrir potes, escrever e cozinhar. Apresenta desvio ulnar das metacarpofalangeanas.',
+        q: 'Qual estratégia de proteção articular seria indicada para Ana?',
+        ops: ['Aumentar a força de preensão ao máximo','Usar articulações maiores e distribuir a carga, evitar posições de desvio ulnar','Suspender todas as atividades domésticas','Aplicar calor em fase aguda'], r: 1,
+        exp: 'Proteção articular: usar articulações maiores (cotovelo ao invés de dedos), distribuir força, evitar posições que aumentam desvio ulnar. Fundamental na AR.'
+      },
+      {
+        caso: 'Carlos, 38 anos, lesão medular C6 completa após acidente de moto. Sem movimento abaixo do nível da lesão. Tem tricoepsia preservada (extensão passiva de punho).',
+        q: 'Qual é a ocupação mais realista de treinar inicialmente com Carlos em cadeira de rodas?',
+        ops: ['Marcha com andador','Propulsão de cadeira de rodas manual e independência em AVDs com adaptações','Vida sem nenhuma adaptação','Trabalho em construção civil'], r: 1,
+        exp: 'Com C6, o tenodese permite preensão funcional passiva. TO treina propulsão de CdR, transferências, AVDs com dispositivos assistivos — independência real é o objetivo.'
+      },
+      {
+        caso: 'Lucia, 70 anos, diagnóstico de Doença de Parkinson há 5 anos. Queixa de lentidão, tremor em repouso e episódios de freezing na marcha.',
+        q: 'Qual estratégia de TO é mais efetiva para o freezing de marcha no Parkinson?',
+        ops: ['Repouso total','Pistas visuais e auditivas rítmicas (faixas no chão, metrônomo)','Evitar qualquer caminhada','Cirurgia imediata'], r: 1,
+        exp: 'Pistas externas (visuais, auditivas, táteis) ativam vias alternativas ao circuito dos gânglios da base — evidência forte para TO no Parkinson.'
+      },
+    ]
+  },
+  {
+    id: 6, cor: '#EF476F',
+    nome: 'Tecnologia Assistiva e Órteses',
+    tipo: 'Verdadeiro ou Falso',
+    icone: '🦾',
+    desc: 'Tecnologia Assistiva, Órteses, Próteses e Adaptações',
+    perguntas: [
+      { q: 'Tecnologia Assistiva inclui apenas dispositivos de alta tecnologia, como softwares e robótica.', r: false, exp: 'FALSO. TA inclui desde simples adaptações (cabo engrossado, prancha de comunicação) até dispositivos complexos. A lei brasileira 13.146/2015 define TA de forma ampla.' },
+      { q: 'Uma órtese de punho em posição funcional (longa oponente) deve manter o punho em extensão de 20-30°.', r: true, exp: 'VERDADEIRO. Posição funcional do punho: 20-30° de extensão + desvio ulnar leve. Permite melhor preensão e função da mão.' },
+      { q: 'A Lei Brasileira de Inclusão (LBI 13.146/2015) assegura TA gratuita pelo SUS apenas para deficiência motora.', r: false, exp: 'FALSO. A LBI assegura TA para TODAS as deficiências (física, visual, auditiva, intelectual, múltipla). O SUS oferece via RCPD.' },
+      { q: 'O terapeuta ocupacional pode prescrever, confeccionar e treinar o uso de órteses de membros superiores.', r: true, exp: 'VERDADEIRO. É competência legal e técnica do TO: avaliação, prescrição, confecção (termoplástico, etc.) e treino de uso de órteses de MMSS.' },
+      { q: 'Um adaptador de cabo (espessamento de utensílios) é indicado para pessoas com força de preensão reduzida.', r: true, exp: 'VERDADEIRO. Cabos engrossados reduzem a demanda de preensão fina e força — indicado em artrite, doenças neuromusculares, paresias.' },
+      { q: 'Órteses dinâmicas exercem força constante para substituir completamente a função muscular ausente.', r: false, exp: 'FALSO. Órteses dinâmicas utilizam força elástica/mola para ASSISTIR o movimento, não substituí-lo completamente. Mantêm ativação residual.' },
+      { q: 'A Comunicação Alternativa e Ampliada (CAA) é uma área da Tecnologia Assistiva.', r: true, exp: 'VERDADEIRO. CAA (pranchas, PECS, softwares como Proloquo) é área essencial da TA para pessoas sem fala funcional (TEA, PCR, ALS).' },
+      { q: 'Toda cadeira de rodas é igual para qualquer usuário, bastando ajustar a altura.', r: false, exp: 'FALSO. A prescrição de cadeira de rodas é individualizada: largura, profundidade de assento, encosto, apoios, tipo de propulsão — TO avalia cada caso.' },
+      { q: 'A adaptação ambiental domiciliar faz parte das atribuições do Terapeuta Ocupacional.', r: true, exp: 'VERDADEIRO. Visita domiciliar e recomendação de adaptações (barras de apoio, rampas, rearranjo de móveis) é competência central do TO.' },
+      { q: 'Termoplástico de baixa temperatura é o material mais usado para confecção de órteses em TO pois endurece a frio.', r: true, exp: 'VERDADEIRO. Materiais como Aquaplast ou Orfit amolecem com calor (~60-70°C) e endurecem à temperatura ambiente, permitindo moldagem direta no paciente.' },
+    ]
+  },
+  {
+    id: 7, cor: '#06D6A0',
+    nome: 'TO na Saúde da Criança e do Idoso',
+    tipo: 'Trivia Rápida',
+    icone: '👶🧓',
+    desc: 'TO Pediátrica, Geriatria e Gerontologia',
+    perguntas: [
+      { q: 'O instrumento PEDI (Inventário de Avaliação Pediátrica de Incapacidade) avalia:', ops: ['Apenas a cognição infantil','Habilidades funcionais e assistência do cuidador em crianças com deficiência','Desenvolvimento neurológico de adultos','Capacidade de marcha exclusivamente'], r: 1, exp: 'O PEDI avalia autocuidado, mobilidade e função social em crianças de 6 meses a 7 anos com necessidades especiais.' },
+      { q: 'A Paralisia Cerebral do tipo espástica diplegia afeta principalmente:', ops: ['Apenas membros superiores','Membros inferiores predominantemente','Um lado do corpo','Toda a musculatura facial'], r: 1, exp: 'Diplegia espástica: MMII mais afetados que MMSS. Comum em prematuros. TO atua na funcionalidade de MMSS e participação.' },
+      { q: 'Qual escala avalia risco de quedas em idosos?', ops: ['Escala de Glasgow','MMSE','Escala de Morse ou Timed Up and Go (TUG)','PANSS'], r: 2, exp: 'TUG e Escala de Morse são amplamente usadas. TO avalia risco de quedas e adapta ambiente domiciliar preventivamente.' },
+      { q: 'O que é síndrome da fragilidade em idosos?', ops: ['Apenas perda de memória','Vulnerabilidade fisiológica com perda de massa muscular, fadiga e lentidão','Depressão exclusivamente','Incapacidade de comunicação'], r: 1, exp: 'Fragilidade (Fried): sarcopenia, exaustão, lentidão, inatividade e perda de peso — TO intervém para manter funcionalidade e prevenir dependência.' },
+      { q: 'O Transtorno do Desenvolvimento da Coordenação (TDC) é caracterizado por:', ops: ['Inteligência abaixo da média','Dificuldade motora desproporcional para a idade sem causa neurológica primária','Perda auditiva','Epilepsia refratária'], r: 1, exp: 'TDC (antigo "Dispraxia"): TO usa integração sensorial e treino de habilidades motoras. Impacta escrita, atividades físicas e AVDs.' },
+      { q: 'A Doença de Alzheimer na fase moderada é marcada por:', ops: ['Apenas esquecimento leve de nomes','Perda de AVDs instrumentais e início de dependência nas AVDs básicas','Incapacidade total de comunicação','Ausência de qualquer memória'], r: 1, exp: 'Fase moderada: AIVD perdidas (finanças, cozinhar), AVDs comprometidas. TO foca em rotinas estruturadas, estimulação cognitiva e suporte ao cuidador.' },
+      { q: 'O conceito de "Neurodesenvolvimento típico" inclui marcos como sentar sem apoio aos:', ops: ['3 meses','6 meses','12 meses','18 meses'], r: 1, exp: 'Sentar sem apoio: ~6 meses. Marco importante para avaliação do desenvolvimento motor e planejamento de TO pediátrica.' },
+      { q: 'Qual intervenção de TO é mais indicada para criança com TEA com hipersensibilidade tátil?', ops: ['Forçar contato tátil para dessensibilização rápida','Dessensibilização gradual e dieta sensorial personalizada','Evitar qualquer estímulo tátil','Sedação para procedimentos'], r: 1, exp: 'Dieta sensorial e dessensibilização gradual (integração sensorial de Ayres): exposição controlada e progressiva respeitando o limiar da criança.' },
+      { q: 'O que é "occupational justice" (justiça ocupacional)?', ops: ['Apenas lei de cotas de emprego','Direito de todos ao engajamento em ocupações significativas e saudáveis','Igualdade salarial','Sistema judicial para casos de acidentes de trabalho'], r: 1, exp: 'Justiça Ocupacional (Townsend & Wilcock): reconhecimento do direito humano à ocupação — base ética para TO em populações vulneráveis e idosos.' },
+      { q: 'A escala GMFCS classifica a função motora grossa em crianças com PC em quantos níveis?', ops: ['3','4','5','7'], r: 2, exp: 'GMFCS tem 5 níveis (I a V): do caminhar sem limitações (I) a cadeira de rodas motorizada (V). Guia objetivos e expectativas terapêuticas.' },
+    ]
+  },
+  {
+    id: 8, cor: '#F4845F',
+    nome: '🏆 Boss Final – Arena TO',
+    tipo: 'Torneio Final',
+    icone: '🎯',
+    desc: 'Revisão geral de todos os semestres — Solo ou Duelo!',
+    perguntas: [
+      { q: 'O que significa a sigla OTPF?', ops: ['Occupational Therapy Practice Framework','Occupational Training Professional File','Organizational Therapy Performance Format','Official Therapy Professional Formula'], r: 0, exp: 'OTPF (Framework da Prática de TO): documento da AOTA que organiza o domínio e processo da TO.' },
+      { q: 'Qual é a função do músculo extensor comum dos dedos?', ops: ['Flexionar as IFP e IFD','Estender as articulações MCF, IFP e IFD','Abduzir o polegar','Realizar oponência'], r: 1, exp: 'Extensor comum dos dedos: estende MCF e IFs. Inervado pelo nervo radial. Lesão: impossibilidade de extensão dos dedos.' },
+      { q: 'Qual lei brasileira instituiu a Política Nacional para Pessoas com Deficiência?', ops: ['Lei 8.080/1990','Lei 7.853/1989','Lei 13.146/2015 (LBI)','Lei 10.216/2001'], r: 2, exp: 'LBI (Lei Brasileira de Inclusão, 13.146/2015) é o marco legal mais abrangente para direitos das PcD no Brasil.' },
+      { q: 'A terapia de restrição e indução do movimento (CIMT) é indicada para:', ops: ['Paralisia completa de MMSS','Hemiparesia com uso não-funcional do membro afetado','Amputação bilateral','Lesão medular total'], r: 1, exp: 'CIMT (Constraint-Induced Movement Therapy): restringe o membro saudável para forçar uso do parético. Evidência forte para AVC crônico.' },
+      { q: 'No contexto do SUS, o NASF-AB (atual eMulti) tem como objetivo:', ops: ['Substituir a atenção básica','Ampliar a resolutividade e apoio matricial às equipes de saúde da família','Realizar cirurgias de alta complexidade','Gerenciar hospitais regionais'], r: 1, exp: 'eMulti (antigo NASF): equipe multiprofissional (inclui TO) que apoia as ESF — apoio matricial, clínica ampliada, ações territoriais.' },
+      { q: 'O que é fidget spinner do ponto de vista da TA?', ops: ['Dispositivo de comunicação','Brinquedo terapêutico para estimulação tátil e proprioceptiva','Órtese de punho','Software de acessibilidade'], r: 1, exp: 'Objetos sensoriais podem ser usados como TA informal para regulação sensorial — importante no TEA, TDAH, ansiedade.' },
+      { q: 'O modelo biopsicossocial difere do biomédico porque:', ops: ['Foca apenas na doença e no organismo','Considera fatores biológicos, psicológicos e sociais na saúde','Exclui o paciente do processo terapêutico','Valoriza apenas exames laboratoriais'], r: 1, exp: 'Modelo biopsicossocial (Engel, 1977) e CIF: saúde como resultado de interação multifatorial — base filosófica da TO.' },
+      { q: 'A Reforma Psiquiátrica brasileira (Lei 10.216/2001) preconiza:', ops: ['Ampliação de hospitais psiquiátricos','Desinstitucionalização e cuidado em liberdade na comunidade','Internação compulsória como primeira medida','Exclusão do TO dos serviços de saúde mental'], r: 1, exp: 'Lei 10.216 (Lei Paulo Delgado): fim do modelo asilar, CAPS, residências terapêuticas, hospital-dia. TO é protagonista nesse modelo.' },
+      { q: 'Qual estrutura cerebral é fundamental para a memória de longo prazo?', ops: ['Cerebelo','Hipocampo','Tálamo','Medula oblonga'], r: 1, exp: 'Hipocampo: consolidação da memória declarativa. Lesão (Alzheimer, TCE) causa amnésia anterógrada — impacta aprendizagem em reabilitação.' },
+      { q: 'O que é "ocupação como meio e como fim" na prática da TO?', ops: ['A mesma coisa expressa de formas diferentes','Meio: usar a atividade para tratar componentes; Fim: participar de ocupações significativas como objetivo','Apenas jargão teórico sem aplicação clínica','Exclusivo da TO americana'], r: 1, exp: 'Conceito de Trombly: ocupação como MEIO (ex: usar culinária para treinar coordenação) e como FIM (retornar a cozinhar por ser significativo para o paciente).' },
+    ]
+  }
+];
+
+// ══════════════════════════════════════════════
+//  ESTADO GLOBAL
+// ══════════════════════════════════════════════
+let modoAtual = 'solo';
+let semAtual = null;
+let qAtual = 0;
+let pontos = [0, 0]; // [j1, j2]
+let jogadorVez = 0; // 0 ou 1
+let timerInt = null;
+let tempoRestante = 20;
+let fcAtual = 0;
+let respondido = false;
+let assocSelecionadoEsq = null;
+let assocPares = [];
+
+// ══════════════════════════════════════════════
+//  INICIALIZAÇÃO
+// ══════════════════════════════════════════════
+function setModo(m) {
+  modoAtual = m;
+  document.querySelectorAll('.btn-modo').forEach(b => b.classList.remove('ativo'));
+  event.target.classList.add('ativo');
+}
+
+function renderGrade() {
+  const g = document.getElementById('grade');
+  g.innerHTML = '';
+  SEMESTRES.forEach(s => {
+    const estrelas = '⭐'.repeat(Math.min(s.id, 5));
+    const card = document.createElement('div');
+    card.className = 'card-sem';
+    card.style.borderColor = s.cor + '55';
+    card.innerHTML = `
+      <div class="num" style="color:${s.cor}">${String(s.id).padStart(2,'0')}</div>
+      <div class="nome">${s.icone} ${s.nome}</div>
+      <div class="tipo">${s.tipo}</div>
+      <div class="estrelas">${estrelas}</div>
+    `;
+    card.onclick = () => iniciarJogo(s.id);
+    g.appendChild(card);
+  });
+}
+
+// ══════════════════════════════════════════════
+//  INICIAR JOGO
+// ══════════════════════════════════════════════
+function iniciarJogo(id) {
+  semAtual = SEMESTRES.find(s => s.id === id);
+  qAtual = 0; pontos = [0,0]; jogadorVez = 0; fcAtual = 0;
+
+  document.getElementById('tela-inicio').style.display = 'none';
+  document.getElementById('tela-resultado').style.display = 'none';
+  document.getElementById('tela-jogo').style.display = 'block';
+  document.getElementById('jogo-titulo-txt').textContent = `${semAtual.icone} ${semAtual.nome}`;
+
+  const vhud = document.getElementById('versus-hud');
+  if (modoAtual === 'duo') {
+    vhud.style.display = 'flex';
+    const n1 = prompt('Nome do Jogador 1:') || 'Jogador 1';
+    const n2 = prompt('Nome do Jogador 2:') || 'Jogador 2';
+    document.getElementById('j1-nome').textContent = n1;
+    document.getElementById('j2-nome').textContent = n2;
+  } else {
+    vhud.style.display = 'none';
+  }
+
+  renderPergunta();
+}
+
+// ══════════════════════════════════════════════
+//  RENDERIZAR PERGUNTA BASEADO NO TIPO
+// ══════════════════════════════════════════════
+function renderPergunta() {
+  const pergs = semAtual.perguntas || semAtual.flashcards || semAtual.casos;
+  const total = pergs.length;
+
+  document.getElementById('hud-q').textContent = `${qAtual+1}/${total}`;
+  document.getElementById('barra-prog').style.width = `${((qAtual)/total)*100}%`;
+  document.getElementById('hud-pts').textContent = pontos[0];
+  document.getElementById('feedback-box').style.display = 'none';
+  document.getElementById('btn-prox').style.display = 'none';
+  respondido = false;
+
+  const area = document.getElementById('area-jogo');
+  area.innerHTML = '';
+
+  const tipo = semAtual.tipo;
+
+  if (tipo === 'Flashcards Interativos') {
+    renderFlashcard(area, pergs[qAtual]);
+    document.getElementById('btn-prox').style.display = 'block';
+    stopTimer();
+  } else if (tipo === 'Associação de Pares') {
+    renderAssociacao(area, pergs[qAtual]);
+    stopTimer();
+  } else if (tipo === 'Caso Clínico' || tipo === 'Torneio Final') {
+    const item = tipo === 'Caso Clínico' ? semAtual.casos[qAtual] : semAtual.perguntas[qAtual];
+    renderCaso(area, item, tipo);
+    startTimer(tipo === 'Torneio Final' ? 15 : 25);
+  } else {
+    renderQuiz(area, pergs[qAtual]);
+    startTimer(20);
+  }
+
+  if (modoAtual === 'duo') {
+    document.getElementById('j1-pts').textContent = pontos[0];
+    document.getElementById('j2-pts').textContent = pontos[1];
+  }
+}
+
+function renderQuiz(area, p) {
+  const div = document.createElement('div');
+  div.className = 'card-pergunta';
+  div.innerHTML = `
+    <div class="pergunta-num">Pergunta ${qAtual+1}</div>
+    <div class="pergunta-txt">${p.q}</div>
+    <div class="opcoes">
+      ${p.ops.map((op,i) => `<button class="btn-opcao" onclick="responder(${i})">${op}</button>`).join('')}
+    </div>
+  `;
+  area.appendChild(div);
+}
+
+function renderFlashcard(area, fc) {
+  const div = document.createElement('div');
+  div.innerHTML = `
+    <div class="pergunta-num" style="margin-bottom:.5rem">Flashcard ${qAtual+1} — clique para virar</div>
+    <div class="flashcard-wrap" onclick="this.querySelector('.flashcard').classList.toggle('virado')">
+      <div class="flashcard">
+        <div class="fc-face fc-frente">
+          <span class="fc-label">Conceito</span>
+          <div style="font-size:1.1rem;font-weight:600">${fc.frente}</div>
+        </div>
+        <div class="fc-face fc-verso">
+          <span class="fc-label" style="color:var(--verde)">Resposta</span>
+          <div>${fc.verso}</div>
+        </div>
+      </div>
+    </div>
+  `;
+  area.appendChild(div);
+}
+
+function renderCaso(area, item, tipo) {
+  const div = document.createElement('div');
+  if (tipo === 'Caso Clínico') {
+    div.innerHTML = `
+      <div class="caso-box"><strong>📋 Caso:</strong> ${item.caso}</div>
+      <div class="card-pergunta" style="border-color:var(--azul)">
+        <div class="pergunta-num">Pergunta clínica</div>
+        <div class="pergunta-txt">${item.q}</div>
+        <div class="opcoes">
+          ${item.ops.map((op,i) => `<button class="btn-opcao" onclick="responder(${i})">${op}</button>`).join('')}
+        </div>
+      </div>
+    `;
+  } else {
+    div.innerHTML = `
+      <div class="card-pergunta">
+        <div class="pergunta-num">Arena – Pergunta ${qAtual+1}</div>
+        <div class="pergunta-txt">${item.q}</div>
+        <div class="opcoes">
+          ${item.ops.map((op,i) => `<button class="btn-opcao" onclick="responder(${i})">${op}</button>`).join('')}
+        </div>
+      </div>
+    `;
+  }
+  area.appendChild(div);
+}
+
+function renderAssociacao(area, p) {
+  if (!p.assoc) { renderQuiz(area, p); startTimer(20); return; }
+  assocPares = p.assoc.map((par,i) => ({ ...par, id: i, ligado: false }));
+  assocSelecionadoEsq = null;
+  const div = document.createElement('div');
+  div.innerHTML = `
+    <div class="card-pergunta" style="border-color:var(--roxo)">
+      <div class="pergunta-num">Associação — selecione um item da esquerda depois um da direita</div>
+      <div class="pergunta-txt">${p.q || 'Associe os conceitos:'}</div>
+    </div>
+    <div class="assoc-grid" id="assoc-grid">
+      <div class="assoc-col" id="assoc-esq">
+        ${assocPares.map((par,i) => `<div class="assoc-item" id="esq-${i}" onclick="selecionarEsq(${i})">${par.esq}</div>`).join('')}
+      </div>
+      <div class="assoc-col" id="assoc-dir">
+        ${shuffle([...assocPares]).map((par,i) => `<div class="assoc-item" id="dir-${par.id}" onclick="selecionarDir(${par.id})">${par.dir}</div>`).join('')}
+      </div>
+    </div>
+  `;
+  area.appendChild(div);
+}
+
+function shuffle(arr) { return arr.sort(() => Math.random() - .5); }
+
+function selecionarEsq(i) {
+  document.querySelectorAll('.assoc-col:first-child .assoc-item').forEach(el => el.classList.remove('selecionado'));
+  document.getElementById(`esq-${i}`).classList.add('selecionado');
+  assocSelecionadoEsq = i;
+}
+
+function selecionarDir(id) {
+  if (assocSelecionadoEsq === null) return;
+  const correto = assocSelecionadoEsq === id;
+  const esqEl = document.getElementById(`esq-${assocSelecionadoEsq}`);
+  const dirEl = document.getElementById(`dir-${id}`);
+  esqEl.classList.remove('selecionado');
+  if (correto) {
+    esqEl.classList.add('correto'); dirEl.classList.add('correto');
+    pontos[jogadorVez] += 2;
+  } else {
+    esqEl.classList.add('incorreto'); dirEl.classList.add('incorreto');
+    // mostra o correto
+    document.getElementById(`dir-${assocSelecionadoEsq}`).classList.add('correto');
+  }
+  esqEl.onclick = null; dirEl.onclick = null;
+  assocSelecionadoEsq = null;
+  // verificar se todos foram associados
+  const total = assocPares.length;
+  const feitos = document.querySelectorAll('.assoc-item.correto, .assoc-item.incorreto').length / 2;
+  if (feitos >= total) {
+    const fb = document.getElementById('feedback-box');
+    fb.textContent = assocPares[0].exp || 'Associações verificadas!';
+    fb.className = 'feedback ok';
+    fb.style.display = 'block';
+    document.getElementById('btn-prox').style.display = 'block';
+    respondido = true;
+    if (modoAtual === 'duo') jogadorVez = 1 - jogadorVez;
+  }
+}
+
+// ══════════════════════════════════════════════
+//  LÓGICA DE RESPOSTA
+// ══════════════════════════════════════════════
+function responder(i) {
+  if (respondido) return;
+  respondido = true;
+  stopTimer();
+
+  const pergs = semAtual.perguntas || semAtual.casos;
+  const p = pergs[qAtual];
+  const correto = (p.r !== undefined) ? i === p.r : false;
+
+  const btns = document.querySelectorAll('.btn-opcao');
+  btns.forEach((b,idx) => {
+    b.disabled = true;
+    if (idx === p.r) b.classList.add('correta');
+    else if (idx === i && !correto) b.classList.add('errada');
+  });
+
+  if (correto) pontos[jogadorVez] += 10;
+
+  const fb = document.getElementById('feedback-box');
+  fb.textContent = (correto ? '✅ ' : '❌ ') + (p.exp || '');
+  fb.className = 'feedback ' + (correto ? 'ok' : 'err');
+  fb.style.display = 'block';
+
+  document.getElementById('btn-prox').style.display = 'block';
+  document.getElementById('hud-pts').textContent = pontos[0];
+
+  if (modoAtual === 'duo') {
+    document.getElementById('j1-pts').textContent = pontos[0];
+    document.getElementById('j2-pts').textContent = pontos[1];
+    jogadorVez = 1 - jogadorVez;
+  }
+}
+
+// Verdadeiro/Falso
+function responderVF(resp) {
+  if (respondido) return;
+  respondido = true;
+  stopTimer();
+
+  const p = semAtual.perguntas[qAtual];
+  const correto = resp === p.r;
+
+  if (correto) pontos[jogadorVez] += 10;
+
+  const fb = document.getElementById('feedback-box');
+  fb.textContent = (correto ? '✅ ' : '❌ ') + p.exp;
+  fb.className = 'feedback ' + (correto ? 'ok' : 'err');
+  fb.style.display = 'block';
+
+  document.getElementById('btn-prox').style.display = 'block';
+  document.getElementById('hud-pts').textContent = pontos[0];
+
+  if (modoAtual === 'duo') {
+    document.getElementById('j1-pts').textContent = pontos[0];
+    document.getElementById('j2-pts').textContent = pontos[1];
+    jogadorVez = 1 - jogadorVez;
+  }
+
+  // desabilita botões VF
+  document.querySelectorAll('.btn-vf').forEach(b => b.disabled = true);
+  if (correto) document.getElementById(`vf-${resp}`).style.background = 'rgba(46,196,169,.3)';
+  else document.getElementById(`vf-${resp}`).style.background = 'rgba(239,71,111,.3)';
+}
+
+// ══════════════════════════════════════════════
+//  VERDADEIRO/FALSO — render especial
+// ══════════════════════════════════════════════
+const _origRenderPergunta = renderPergunta;
+function renderPerguntaVF(area, p) {
+  const div = document.createElement('div');
+  div.className = 'card-pergunta';
+  div.style.borderColor = 'var(--laranja)';
+  div.innerHTML = `
+    <div class="pergunta-num">Verdadeiro ou Falso — Pergunta ${qAtual+1}</div>
+    <div class="pergunta-txt">${p.q}</div>
+    <div style="display:flex;gap:1rem;margin-top:1.5rem">
+      <button id="vf-true" class="btn-vf btn-opcao" style="flex:1;text-align:center;font-size:1.1rem" onclick="responderVF(true)">✅ Verdadeiro</button>
+      <button id="vf-false" class="btn-vf btn-opcao" style="flex:1;text-align:center;font-size:1.1rem" onclick="responderVF(false)">❌ Falso</button>
+    </div>
+  `;
+  area.appendChild(div);
+}
+
+// Patch renderPergunta para VF
+const _origRender = renderPergunta;
+window.renderPergunta = function() {
+  const pergs = semAtual.perguntas || semAtual.flashcards || semAtual.casos;
+  const total = pergs.length;
+
+  document.getElementById('hud-q').textContent = `${qAtual+1}/${total}`;
+  document.getElementById('barra-prog').style.width = `${((qAtual)/total)*100}%`;
+  document.getElementById('hud-pts').textContent = pontos[0];
+  document.getElementById('feedback-box').style.display = 'none';
+  document.getElementById('btn-prox').style.display = 'none';
+  respondido = false;
+
+  const area = document.getElementById('area-jogo');
+  area.innerHTML = '';
+
+  const tipo = semAtual.tipo;
+
+  if (tipo === 'Flashcards Interativos') {
+    renderFlashcard(area, pergs[qAtual]);
+    document.getElementById('btn-prox').style.display = 'block';
+    stopTimer();
+  } else if (tipo === 'Associação de Pares') {
+    renderAssociacao(area, pergs[qAtual]);
+    stopTimer();
+  } else if (tipo === 'Caso Clínico') {
+    renderCaso(area, semAtual.casos[qAtual], tipo);
+    startTimer(25);
+  } else if (tipo === 'Torneio Final') {
+    renderCaso(area, semAtual.perguntas[qAtual], tipo);
+    startTimer(15);
+  } else if (tipo === 'Verdadeiro ou Falso') {
+    renderPerguntaVF(area, pergs[qAtual]);
+    startTimer(20);
+  } else {
+    renderQuiz(area, pergs[qAtual]);
+    startTimer(20);
+  }
+
+  if (modoAtual === 'duo') {
+    document.getElementById('j1-pts').textContent = pontos[0];
+    document.getElementById('j2-pts').textContent = pontos[1];
+  }
+}
+
+// ══════════════════════════════════════════════
+//  PRÓXIMA PERGUNTA
+// ══════════════════════════════════════════════
+function proximaPergunta() {
+  const pergs = semAtual.perguntas || semAtual.flashcards || semAtual.casos;
+  qAtual++;
+  if (qAtual >= pergs.length) {
+    mostrarResultado();
+  } else {
+    renderPergunta();
+  }
+}
+
+// ══════════════════════════════════════════════
+//  RESULTADO
+// ══════════════════════════════════════════════
+function mostrarResultado() {
+  stopTimer();
+  document.getElementById('tela-jogo').style.display = 'none';
+  document.getElementById('tela-resultado').style.display = 'flex';
+
+  const pergs = semAtual.perguntas || semAtual.flashcards || semAtual.casos;
+  const total = pergs.length;
+
+  if (modoAtual === 'duo') {
+    const vencedor = pontos[0] > pontos[1]
+      ? document.getElementById('j1-nome').textContent
+      : pontos[1] > pontos[0]
+        ? document.getElementById('j2-nome').textContent
+        : 'Empate';
+    document.getElementById('res-titulo').textContent = pontos[0] === pontos[1] ? '🤝 Empate!' : `🏆 ${vencedor} venceu!`;
+    document.getElementById('res-score').textContent = `${pontos[0]} × ${pontos[1]}`;
+    document.getElementById('res-msg').textContent = `Placar final — ${document.getElementById('j1-nome').textContent}: ${pontos[0]} pts | ${document.getElementById('j2-nome').textContent}: ${pontos[1]} pts`;
+  } else {
+    const maxPts = total * 10;
+    const pct = Math.round((pontos[0]/maxPts)*100);
+    document.getElementById('res-titulo').textContent = pct >= 70 ? '🎉 Parabéns!' : '📚 Continue estudando!';
+    document.getElementById('res-score').textContent = `${pontos[0]}pts`;
+    document.getElementById('res-msg').textContent = pct >= 90 ? 'Excelente! Você domina este conteúdo.' :
+      pct >= 70 ? 'Muito bom! Revise os flashcards para fixar.' :
+      'Revise o material e tente novamente — você consegue!';
+  }
+}
+
+// ══════════════════════════════════════════════
+//  TIMER
+// ══════════════════════════════════════════════
+function startTimer(seg) {
+  stopTimer();
+  tempoRestante = seg;
+  atualizarTimer();
+  timerInt = setInterval(() => {
+    tempoRestante--;
+    atualizarTimer();
+    if (tempoRestante <= 0) {
+      stopTimer();
+      if (!respondido) {
+        respondido = true;
+        const fb = document.getElementById('feedback-box');
+        fb.textContent = '⏱ Tempo esgotado!';
+        fb.className = 'feedback err';
+        fb.style.display = 'block';
+        document.getElementById('btn-prox').style.display = 'block';
+        document.querySelectorAll('.btn-opcao').forEach(b => b.disabled = true);
+        // mostrar correta
+        const pergs = semAtual.perguntas || semAtual.casos;
+        if (pergs && pergs[qAtual]) {
+          const btns = document.querySelectorAll('.btn-opcao');
+          if (btns[pergs[qAtual].r]) btns[pergs[qAtual].r].classList.add('correta');
+        }
+      }
+    }
+  }, 1000);
+}
+
+function stopTimer() { clearInterval(timerInt); }
+
+function atualizarTimer() {
+  const max = tempoRestante <= 20 ? 20 : tempoRestante;
+  const raio = 18;
+  const circ = 2 * Math.PI * raio;
+  const offset = circ * (1 - tempoRestante/max);
+  const arco = document.getElementById('timer-arco');
+  const num = document.getElementById('timer-num');
+  if (!arco) return;
+  arco.style.strokeDashoffset = offset;
+  num.textContent = tempoRestante;
+  arco.style.stroke = tempoRestante > 10 ? 'var(--verde)' : tempoRestante > 5 ? 'var(--amarelo)' : 'var(--rosa)';
+}
+
+// ══════════════════════════════════════════════
+//  NAVEGAÇÃO
+// ══════════════════════════════════════════════
+function voltarInicio() {
+  stopTimer();
+  document.getElementById('tela-jogo').style.display = 'none';
+  document.getElementById('tela-resultado').style.display = 'none';
+  document.getElementById('tela-inicio').style.display = 'flex';
+}
+
+function jogarNovamente() {
+  iniciarJogo(semAtual.id);
+}
+
+// ══════════════════════════════════════════════
+//  GERAR PDF FLASHCARDS
+// ══════════════════════════════════════════════
+function gerarPDF() {
+  const conteudo = [];
+  const sem = semAtual;
+  if (!sem) { alert('Selecione um semestre primeiro!'); return; }
+
+  const itens = sem.flashcards || sem.perguntas || sem.casos;
+
+  let html = `
+  <html><head><meta charset="UTF-8">
+  <style>
+    body{font-family:Arial,sans-serif;padding:20px;color:#222}
+    h1{color:#2EC4A9;border-bottom:2px solid #2EC4A9;padding-bottom:8px}
+    .card{border:1.5px solid #ddd;border-radius:10px;padding:15px;margin:12px 0;page-break-inside:avoid}
+    .label{font-size:11px;text-transform:uppercase;color:#888;letter-spacing:.08em;margin-bottom:6px}
+    .pergunta{font-weight:bold;font-size:14px;margin-bottom:8px}
+    .resposta{font-size:13px;color:#444;border-top:1px solid #eee;padding-top:8px;margin-top:8px}
+    .exp{font-size:12px;color:#666;font-style:italic;margin-top:6px}
+    @media print{body{padding:10px}}
+  </style></head><body>
+  <h1>📋 Flashcards – ${sem.icone} ${sem.nome}</h1>
+  <p style="color:#888;font-size:12px">FMRP-USP · TO Quest · ${new Date().toLocaleDateString('pt-BR')}</p>
+  `;
+
+  itens.forEach((item, i) => {
+    html += `<div class="card">`;
+    html += `<div class="label">Card ${i+1}</div>`;
+    if (item.frente) {
+      html += `<div class="pergunta">📌 ${item.frente}</div>`;
+      html += `<div class="resposta">💡 ${item.verso}</div>`;
+    } else if (item.caso) {
+      html += `<div class="pergunta">🏥 Caso: ${item.caso}</div>`;
+      html += `<div class="resposta">❓ ${item.q}</div>`;
+      html += `<div class="exp">✅ ${item.ops[item.r]} — ${item.exp}</div>`;
+    } else {
+      html += `<div class="pergunta">❓ ${item.q}</div>`;
+      if (item.ops) html += `<div class="resposta">✅ ${item.ops[item.r]}</div>`;
+      if (item.r === true || item.r === false) html += `<div class="resposta">✅ ${item.r ? 'Verdadeiro' : 'Falso'}</div>`;
+      if (item.exp) html += `<div class="exp">${item.exp}</div>`;
+    }
+    html += `</div>`;
+  });
+
+  html += `</body></html>`;
+
+  const janela = window.open('', '_blank');
+  janela.document.write(html);
+  janela.document.close();
+  janela.focus();
+  setTimeout(() => janela.print(), 500);
+}
+
+// ══════════════════════════════════════════════
+//  BOOT
+// ══════════════════════════════════════════════
+renderGrade();
+// patch de renderPergunta para garantir VF
+renderPergunta = window.renderPergunta;
+</script>
+</body>
+</html>
